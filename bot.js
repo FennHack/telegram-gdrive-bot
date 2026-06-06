@@ -149,29 +149,29 @@ const pendingActions = {};
 // ── /start ────────────────────────────────────────────────────────────────────
 bot.start((ctx) => {
   ctx.reply(
-    `👋 *Halo! Saya bot Google Drive kamu.*\n\n` +
+    `👋 Halo! Saya bot Google Drive kamu.\n\n` +
       `Kirim foto atau video, dan saya akan:\n` +
       `• Upload otomatis ke Google Drive\n` +
       `• Kirim link-nya ke kamu\n` +
       `• Beri kontrol penuh: publik/privat, rename, pindah, hapus\n\n` +
       `📤 Langsung saja kirim file-nya!`,
-    { parse_mode: 'Markdown' }
+    {  }
   );
 });
 
 // ── /help ─────────────────────────────────────────────────────────────────────
 bot.command('help', (ctx) => {
   ctx.reply(
-    `📖 *Panduan Bot Drive*\n\n` +
-      `*Upload:* Kirim foto/video langsung\n` +
-      `*Tombol setelah upload:*\n` +
+    `📖 Panduan Bot Drive\n\n` +
+      `Upload: Kirim foto/video langsung\n` +
+      `Tombol setelah upload:\n` +
       `• 🔗 Salin Link – dapatkan link Drive\n` +
       `• 🌐/🔒 Toggle – ubah akses publik/privat\n` +
       `• ✏️ Rename – ganti nama file\n` +
       `• 📁 Pindah Folder – pindah ke folder lain\n` +
       `• ℹ️ Info – lihat detail file\n` +
       `• 🗑️ Hapus – hapus dari Drive`,
-    { parse_mode: 'Markdown' }
+    {  }
   );
 });
 
@@ -193,17 +193,17 @@ async function handleMedia(ctx, fileId, fileName, mimeType) {
 
     const pub = await isFilePublic(driveFile.id);
 
+    const shareLink = `https://drive.google.com/file/d/${driveFile.id}/view?usp=sharing`;
     await ctx.telegram.editMessageText(
       ctx.chat.id,
       statusMsg.message_id,
       null,
-      `✅ *Upload berhasil!*\n\n` +
-        `📄 *Nama:* ${driveFile.name}\n` +
-        `🔗 *Link:* ${driveFile.webViewLink}\n` +
-        `👁️ *Akses:* ${pub ? 'Publik 🌐' : 'Privat 🔒'}\n\n` +
+      `✅ Upload berhasil!\n\n` +
+        `📄 Nama: ${driveFile.name}\n` +
+        `🔗 Link: ${shareLink}\n` +
+        `👁️ Akses: ${pub ? 'Publik 🌐' : 'Privat 🔒'}\n\n` +
         `Gunakan tombol di bawah untuk mengelola file:`,
       {
-        parse_mode: 'Markdown',
         ...fileMenuButtons(driveFile.id, pub),
       }
     );
@@ -247,7 +247,8 @@ bot.action(/^copy_(.+)$/, async (ctx) => {
   try {
     const info = await getFileInfo(fileId);
     await ctx.answerCbQuery();
-    await ctx.reply(`🔗 *Link file:*\n${info.webViewLink}`, { parse_mode: 'Markdown' });
+    await ctx.reply(`🔗 Link file:
+${`https://drive.google.com/file/d/${fileId}/view?usp=sharing`}`, {  });
   } catch (e) {
     await ctx.answerCbQuery('❌ Gagal mendapatkan link');
   }
@@ -263,14 +264,14 @@ bot.action(/^toggle_(.+)$/, async (ctx) => {
     await ctx.answerCbQuery(newPub ? '🌐 File sekarang Publik' : '🔒 File sekarang Privat');
 
     const info = await getFileInfo(fileId);
+    const shareLink2 = `https://drive.google.com/file/d/${fileId}/view?usp=sharing`;
     await ctx.editMessageText(
-      `✅ *Akses diperbarui!*\n\n` +
-        `📄 *Nama:* ${info.name}\n` +
-        `🔗 *Link:* ${info.webViewLink}\n` +
-        `👁️ *Akses:* ${newPub ? 'Publik 🌐' : 'Privat 🔒'}\n\n` +
+      `✅ Akses diperbarui!\n\n` +
+        `📄 Nama: ${info.name}\n` +
+        `🔗 Link: ${shareLink2}\n` +
+        `👁️ Akses: ${newPub ? 'Publik 🌐' : 'Privat 🔒'}\n\n` +
         `Gunakan tombol di bawah untuk mengelola file:`,
       {
-        parse_mode: 'Markdown',
         ...fileMenuButtons(fileId, newPub),
       }
     );
@@ -287,15 +288,17 @@ bot.action(/^info_(.+)$/, async (ctx) => {
     const pub = await isFilePublic(fileId);
     await ctx.answerCbQuery();
     await ctx.reply(
-      `ℹ️ *Info File*\n\n` +
+      `ℹ️ Info File
+
+` +
         `📄 Nama: ${info.name}\n` +
         `📦 Ukuran: ${formatBytes(info.size)}\n` +
         `🗂️ Tipe: ${info.mimeType}\n` +
         `👁️ Akses: ${pub ? 'Publik 🌐' : 'Privat 🔒'}\n` +
         `📅 Dibuat: ${new Date(info.createdTime).toLocaleString('id-ID')}\n` +
         `✏️ Diubah: ${new Date(info.modifiedTime).toLocaleString('id-ID')}\n` +
-        `🔗 Link: ${info.webViewLink}`,
-      { parse_mode: 'Markdown' }
+        `🔗 Link: ${`https://drive.google.com/file/d/${fileId}/view?usp=sharing`}`,
+      {  }
     );
   } catch (e) {
     await ctx.answerCbQuery('❌ Gagal mengambil info');
@@ -307,9 +310,9 @@ bot.action(/^delete_(.+)$/, async (ctx) => {
   const fileId = ctx.match[1];
   await ctx.answerCbQuery();
   await ctx.reply(
-    '⚠️ *Yakin ingin menghapus file ini dari Google Drive?*\nTindakan ini tidak bisa dibatalkan!',
+    '⚠️ Yakin ingin menghapus file ini dari Google Drive?\nTindakan ini tidak bisa dibatalkan!',
     {
-      parse_mode: 'Markdown',
+      ,
       ...Markup.inlineKeyboard([
         [
           Markup.button.callback('✅ Ya, Hapus', `confirmdelete_${fileId}`),
@@ -325,7 +328,7 @@ bot.action(/^confirmdelete_(.+)$/, async (ctx) => {
   try {
     await deleteFile(fileId);
     await ctx.answerCbQuery('🗑️ File berhasil dihapus');
-    await ctx.editMessageText('🗑️ *File telah dihapus dari Google Drive.*', { parse_mode: 'Markdown' });
+    await ctx.editMessageText('🗑️ File telah dihapus dari Google Drive.', {  });
   } catch (e) {
     await ctx.answerCbQuery('❌ Gagal menghapus file');
   }
@@ -337,7 +340,7 @@ bot.action(/^rename_(.+)$/, async (ctx) => {
   await ctx.answerCbQuery();
   pendingActions[ctx.from.id] = { action: 'rename', fileId };
   await ctx.reply('✏️ Kirim nama baru untuk file ini (dengan ekstensinya, contoh: `video_baru.mp4`):', {
-    parse_mode: 'Markdown',
+    ,
     ...Markup.inlineKeyboard([[Markup.button.callback('❌ Batal', 'cancel')]]),
   });
 });
@@ -367,8 +370,8 @@ bot.action(/^moveto_([^_]+)_(.+)$/, async (ctx) => {
   try {
     await moveFile(fileId, folderId);
     await ctx.answerCbQuery('✅ File berhasil dipindahkan');
-    await ctx.editMessageText('📁 *File berhasil dipindahkan ke folder yang dipilih.*', {
-      parse_mode: 'Markdown',
+    await ctx.editMessageText('📁 File berhasil dipindahkan ke folder yang dipilih.', {
+      ,
     });
   } catch (e) {
     await ctx.answerCbQuery('❌ Gagal memindahkan file');
@@ -394,12 +397,12 @@ bot.on('text', async (ctx) => {
       delete pendingActions[ctx.from.id];
       const info = await getFileInfo(pending.fileId);
       const pub = await isFilePublic(pending.fileId);
+      const shareLink3 = `https://drive.google.com/file/d/${pending.fileId}/view?usp=sharing`;
       await ctx.reply(
-        `✅ *File berhasil direname!*\n\n` +
-          `📄 *Nama baru:* ${info.name}\n` +
-          `🔗 *Link:* ${info.webViewLink}`,
+        `✅ File berhasil direname!\n\n` +
+          `📄 Nama baru: ${info.name}\n` +
+          `🔗 Link: ${shareLink3}`,
         {
-          parse_mode: 'Markdown',
           ...fileMenuButtons(pending.fileId, pub),
         }
       );
